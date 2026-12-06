@@ -9,7 +9,7 @@
   .app {
     --background: #090d16; --foreground: #f1f5f9; --card: #111827; --border: #1f2937;
     --muted-foreground: #94a3b8; --primary: #2563eb; --primary-foreground: #fff;
-    background: var(--background); color: var(--foreground);
+    background: var(--background); color: var(--foreground); overflow-x: clip;
   }
   /* ---------- 语言切换 ---------- */
   .app.lang-en .zh { display: none !important; }
@@ -35,9 +35,15 @@
   .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .15em; line-height: 1.15; }
   .frac > span:first-child { border-bottom: 1.4px solid currentColor; padding: 0 .2em .06em; }
   .frac > span:last-child  { padding: .06em .2em 0; }
-  .rad { display: inline-flex; align-items: stretch; vertical-align: middle; }
-  .rad > .s { font-family: "Cambria Math", Cambria, serif; font-style: normal; font-size: 1.1em; line-height: 1; display: flex; align-items: flex-end; }
-  .rad > .b { border-top: 1.4px solid currentColor; padding: .04em .18em 0 .1em; line-height: 1.15; }
+  .rad { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 .08em; }
+  .rad > .s {
+    width: .65em; display: inline-block; flex-shrink: 0; font-size: 1em;
+    line-height: 0; text-indent: 200%; white-space: nowrap; overflow: hidden;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 10.5 L6 18.5 L11.5 0.7 L12 0.7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 10.5 L6 18.5 L11.5 0.7 L12 0.7' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  }
+  .rad > .b { border-top: 1.4px solid currentColor; padding: .08em .18em 0 .08em; line-height: 1.15; }
   .int { font-family: "Cambria Math", Cambria, serif; font-style: normal; font-size: 1.35em; line-height: 1; vertical-align: -0.12em; }
   .eq { white-space: nowrap; }
   .eqbox { overflow-x: auto; overflow-y: hidden; }
@@ -124,16 +130,25 @@
 
   <!-- 图解一：四元转换 -->
   <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
-    <h2 class="font-bold text-base md:text-lg text-sky-400">
-      <span class="zh">图解一：电与磁如何通过旋度 (∇×) 与时间变化率 (∂/∂t) 相互耦合</span>
-      <span class="en">Diagram 1 — How electricity and magnetism couple via curl (∇×) and time rate of change (∂/∂t)</span>
-    </h2>
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <h2 class="font-bold text-base md:text-lg text-sky-400 min-w-0 flex-1">
+        <span class="zh">图解一：电与磁如何通过旋度 (∇×) 与时间变化率 (∂/∂t) 相互耦合</span>
+        <span class="en">Diagram 1 — How electricity and magnetism couple via curl (∇×) and time rate of change (∂/∂t)</span>
+      </h2>
+      <button onclick="openZoom('svg-d1')" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20">
+        🔍 <span class="zh">放大</span><span class="en">Zoom</span>
+      </button>
+    </div>
     <p class="text-xs text-[var(--muted-foreground)]">
       <span class="zh">左列电、右列磁；上行是“强度场”（沿线积分），下行是“通量密度”（穿面积分）；竖线是材料本构（乘 ε 或 μ），交叉对角线是两条旋度定律。想看只用 E 和 B 的写法，见第 3 页。</span>
       <span class="en">Left column electric, right column magnetic; top row = field strengths (line-integrated), bottom row = flux densities (surface-integrated). Verticals = material constitutive laws (× ε or × μ); the crossing diagonals = the two curl laws. For the E-and-B-only form see tab 3.</span>
     </p>
+    <div class="md:hidden text-[11px] text-sky-400/80">
+      <span class="zh">← 左右滑动查看清晰大图，或点右上角“放大” →</span>
+      <span class="en">← Swipe horizontally or tap "Zoom" →</span>
+    </div>
     <div class="overflow-x-auto">
-      <svg viewBox="0 0 920 390" class="w-full rounded-xl bg-[#0b1120] border border-[var(--border)]" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+      <svg id="svg-d1" viewBox="0 0 920 390" class="w-full min-w-[660px] md:min-w-0 rounded-xl bg-[#0b1120] border border-[var(--border)]" font-family="Segoe UI, Microsoft YaHei, sans-serif">
         <defs>
           <marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#34d399"/></marker>
           <marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#fb7185"/></marker>
@@ -295,12 +310,21 @@
 
   <!-- 图解三：维度链 -->
   <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
-    <h3 class="font-bold text-base">
-      <span class="zh">图解三：0 维 → 3 维的求导链（梯度 → 旋度 → 散度），两次相继恒为 0</span>
-      <span class="en">Diagram 3 — the 0-D → 3-D derivative chain (grad → curl → div); any two in a row give zero</span>
-    </h3>
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <h3 class="font-bold text-base min-w-0 flex-1">
+        <span class="zh">图解三：0 维 → 3 维的求导链（梯度 → 旋度 → 散度），两次相继恒为 0</span>
+        <span class="en">Diagram 3 — the 0-D → 3-D derivative chain (grad → curl → div); any two in a row give zero</span>
+      </h3>
+      <button onclick="openZoom('svg-d3')" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20">
+        🔍 <span class="zh">放大</span><span class="en">Zoom</span>
+      </button>
+    </div>
+    <div class="md:hidden text-[11px] text-sky-400/80">
+      <span class="zh">← 左右滑动查看清晰大图，或点右上角“放大” →</span>
+      <span class="en">← Swipe horizontally or tap "Zoom" →</span>
+    </div>
     <div class="overflow-x-auto">
-      <svg viewBox="0 0 920 150" class="w-full rounded-xl bg-[#0b1120] border border-[var(--border)]" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+      <svg id="svg-d3" viewBox="0 0 920 150" class="w-full min-w-[660px] md:min-w-0 rounded-xl bg-[#0b1120] border border-[var(--border)]" font-family="Segoe UI, Microsoft YaHei, sans-serif">
         <rect x="18" y="22" width="165" height="100" rx="10" fill="#111827" stroke="#64748b" stroke-width="2"/>
         <text x="100" y="50" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold"><tspan class="zh">0 维：点上取值</tspan><tspan class="en">0-D: value at a point</tspan></text>
         <text x="100" y="74" text-anchor="middle" fill="#38bdf8" font-size="13">φ</text>
@@ -396,6 +420,79 @@
       </table>
     </div>
   </div>
+
+  <!-- 两套配对：物理本体 vs 三维几何 & H 的物理意义 -->
+  <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-4">
+    <h2 class="font-bold text-base md:text-lg text-amber-300">
+      <span class="zh">物理本质澄清：为什么有时说 E 配 H，有时说 E 配 B？H 到底是什么？</span>
+      <span class="en">Physical Essence: Why E↔H in 3-D Geometry Yet E↔B in Physics? What Is H?</span>
+    </h2>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs md:text-sm">
+      <!-- 左：两套配对 -->
+      <div class="min-w-0 rounded-xl border border-sky-500/35 bg-sky-500/5 p-4 space-y-3">
+        <div class="font-bold text-sky-300">
+          <span class="zh">1. 两套配对并不矛盾：横看物理本体，竖看三维几何</span>
+          <span class="en">1. Two complementary pairings: rows = physics, columns = 3-D calculus</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-center border-collapse text-xs">
+            <thead>
+              <tr class="text-[var(--muted-foreground)]">
+                <th class="p-2 text-left"></th>
+                <th class="p-2 text-emerald-300"><span class="zh">1-形式：沿线积分 ∮·ds<br/>切向连续 (SI: Field)</span><span class="en">1-form: line ∫ ∮·ds<br/>tangential (SI: Field)</span></th>
+                <th class="p-2 text-violet-300"><span class="zh">2-形式：穿面积分 ∬·dA<br/>法向连续 (SI: Flux density)</span><span class="en">2-form: surface ∫ ∬·dA<br/>normal (SI: Flux density)</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-2 text-left font-bold text-sky-300"><span class="zh">基本场 / 总场<br/><span class="font-normal text-[var(--muted-foreground)]">洛伦兹力 · F<sup>μν</sup></span></span><span class="en">Fundamental / total<br/><span class="font-normal text-[var(--muted-foreground)]">Lorentz force · F<sup>μν</sup></span></span></td>
+                <td class="p-2.5 border border-[var(--border)] bg-sky-500/10 font-bold text-base text-sky-400"><span class="vec">E</span></td>
+                <td class="p-2.5 border border-[var(--border)] bg-sky-500/10 font-bold text-base text-rose-400"><span class="vec">B</span></td>
+              </tr>
+              <tr>
+                <td class="p-2 text-left font-bold text-violet-300"><span class="zh">宏观辅助场<br/><span class="font-normal text-[var(--muted-foreground)]">只对自由源 · G<sup>μν</sup></span></span><span class="en">Auxiliary (free sources)<br/><span class="font-normal text-[var(--muted-foreground)]">G<sup>μν</sup></span></span></td>
+                <td class="p-2.5 border border-[var(--border)] bg-violet-500/10 font-bold text-base text-rose-400"><span class="vec">H</span></td>
+                <td class="p-2.5 border border-[var(--border)] bg-violet-500/10 font-bold text-base text-sky-400"><span class="vec">D</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] leading-relaxed space-y-1">
+          <p><b class="text-[var(--foreground)]"><span class="zh">横着看（物理本体）：</span><span class="en">Across rows (physics):</span></b>
+            <span class="zh"><span class="vec">E</span> 与 <span class="vec">B</span> 才是基本物理场（洛伦兹力 <span class="vec">F</span> = q(<span class="vec">E</span>+<span class="vec">v</span>×<span class="vec">B</span>) 只含它们）；<span class="vec">D</span> 与 <span class="vec">H</span> 是把介质束缚源吸收进去的辅助场。</span>
+            <span class="en"><span class="vec">E</span> and <span class="vec">B</span> are the fundamental fields (Lorentz force uses only them); <span class="vec">D</span> and <span class="vec">H</span> are auxiliary fields absorbing bound sources.</span></p>
+          <p><b class="text-[var(--foreground)]"><span class="zh">竖着看（三维几何）：</span><span class="en">Down columns (3-D geometry):</span></b>
+            <span class="zh"><span class="vec">E</span> 与 <span class="vec">H</span> 同属沿线积分（求旋度、切向连续）；<span class="vec">D</span> 与 <span class="vec">B</span> 同属穿面积分（求散度、法向连续）。</span>
+            <span class="en"><span class="vec">E</span>, <span class="vec">H</span> share line integrals (curl, tangential); <span class="vec">D</span>, <span class="vec">B</span> share surface integrals (div, normal).</span></p>
+          <p class="text-[11px] pt-1 text-slate-400">
+            <span class="zh">两派教材命名：基础物理派（如 Griffiths）按横行称 <span class="vec">E</span>/<span class="vec">B</span> 为电场/磁场、<span class="vec">D</span>/<span class="vec">H</span> 为辅助场；光学与工程派（如 Saleh &amp; Teich / SI）按竖列称 <span class="vec">E</span>/<span class="vec">H</span> 为 Field、<span class="vec">D</span>/<span class="vec">B</span> 为 Flux Density。</span>
+            <span class="en">Two naming traditions: physics texts (Griffiths) name by rows (<span class="vec">E</span>/<span class="vec">B</span> fields, <span class="vec">D</span>/<span class="vec">H</span> auxiliary); optics/SI texts (Saleh &amp; Teich) name by columns (Fields <span class="vec">E</span>/<span class="vec">H</span>, Flux Densities <span class="vec">D</span>/<span class="vec">B</span>).</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- 右：H 的物理意义 -->
+      <div class="min-w-0 rounded-xl border border-rose-500/35 bg-rose-500/5 p-4 space-y-3">
+        <div class="font-bold text-rose-300">
+          <span class="zh">2. <span class="vec">H</span> 不是“介质里的合磁场”，而是自由电流的磁化驱动场</span>
+          <span class="en">2. <span class="vec">H</span> is NOT the total magnetic field in matter — it is the magnetizing drive of free currents</span>
+        </div>
+        <div class="eqbox space-y-1.5 text-xs md:text-sm">
+          <div class="eq p-2 rounded bg-[var(--background)]/75"><span class="vec text-rose-400">B</span> = μ₀(<span class="vec text-rose-400">H</span> + <span class="vec">M</span>) &nbsp;⟺&nbsp; <span class="vec text-rose-400">H</span> = <span class="frac"><span><span class="vec text-rose-400">B</span></span><span>μ₀</span></span> − <span class="vec">M</span></div>
+          <div class="eq p-2 rounded bg-[var(--background)]/75">∇ × <span class="vec text-rose-400">H</span> = <span class="vec">J</span><sub>f</sub> + <span class="frac"><span>∂<span class="vec text-sky-400">D</span></span><span>∂t</span></span></div>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] leading-relaxed space-y-2">
+          <p><b class="text-[var(--foreground)]"><span class="zh">• <span class="vec">B</span> 才是介质中的“总磁场 / 合磁场”：</span><span class="en">• <span class="vec">B</span> is the true total field in matter:</span></b>
+            <span class="zh">自由电流与介质原子磁矩产生的束缚电流共同构成 <span class="vec">B</span>，运动电荷在介质中受力也由 <span class="vec">B</span> 决定。</span>
+            <span class="en">Free currents and bound atomic currents both produce <span class="vec">B</span>, which governs the magnetic force on charges.</span></p>
+          <p><b class="text-[var(--foreground)]"><span class="zh">• <span class="vec">H</span> 是减去介质磁化 <span class="vec">M</span> 后的“自由驱动场”：</span><span class="en">• <span class="vec">H</span> subtracts <span class="vec">M</span> to isolate free-current drive:</span></b>
+            <span class="zh">在通电长直螺线管（每米 n 匝，通自由电流 I<sub>f</sub>）内，不论管芯放空气、木头还是铁芯，<b>H = nI<sub>f</sub></b>（单位 A/m）都不变——它代表外部电流施加的磁化驱动强度；而插入铁芯后原子磁矩排齐产生巨大 <span class="vec">M</span>，使总磁场 <b>B = μ₀(H + M) = μH</b> 放大数千倍。</span>
+            <span class="en">Inside a long solenoid (n turns/m, free current I<sub>f</sub>), <b>H = nI<sub>f</sub></b> (A/m) depends solely on the external current regardless of core material; inserting an iron core aligns <span class="vec">M</span>, making the actual total field <b>B = μ₀(H + M) = μH</b> thousands of times stronger than μ₀H.</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ======================= TAB 3 ======================= -->
@@ -451,10 +548,10 @@
           <div class="eq px-2 py-1.5 rounded bg-[var(--background)]/70">∇ × <span class="vec text-rose-400">B</span> = μ₀(<span class="vec">J</span><sub>f</sub> + ∇×<span class="vec">M</span> + <span class="frac"><span>∂<span class="vec">P</span></span><span>∂t</span></span>) + μ₀ε₀ <span class="frac"><span>∂<span class="vec text-sky-400">E</span></span><span>∂t</span></span></div>
         </div>
         <div class="eqbox space-y-2 pt-1 cmp-int hidden">
-          <div class="eq px-2 py-1.5 rounded bg-[var(--background)]/70"><span class="int">∯</span><sub class="math">S</sub> <span class="vec text-sky-400">E</span> · d<span class="vec">A</span> = <span class="frac"><span>Q<sub>f</sub> − <span class="int">∯</span><sub class="math">S</sub><span class="vec">P</span>·d<span class="vec">A</span></span><span>ε₀</span></span></div>
+          <div class="eq px-2 py-1.5 rounded bg-[var(--background)]/70"><span class="int">∯</span><sub class="math">S</sub> <span class="vec text-sky-400">E</span> · d<span class="vec">A</span> = <span class="frac"><span>Q<sub>f</sub> + Q<sub>b</sub></span><span>ε₀</span></span></div>
           <div class="eq px-2 py-1.5 rounded bg-slate-500/15 text-slate-300"><span class="int">∮</span><sub class="math">C</sub> <span class="vec text-sky-400">E</span> · d<span class="vec">s</span> = − <span class="frac"><span>d</span><span>dt</span></span> <span class="int">∬</span><sub class="math">S</sub> <span class="vec text-rose-400">B</span> · d<span class="vec">A</span></div>
           <div class="eq px-2 py-1.5 rounded bg-slate-500/15 text-slate-300"><span class="int">∯</span><sub class="math">S</sub> <span class="vec text-rose-400">B</span> · d<span class="vec">A</span> = 0</div>
-          <div class="eq px-2 py-1.5 rounded bg-[var(--background)]/70 text-xs"><span class="int">∮</span><sub class="math">C</sub> <span class="vec text-rose-400">B</span> · d<span class="vec">s</span> = μ₀(I<sub>f</sub> + <span class="int">∮</span><sub class="math">C</sub><span class="vec">M</span>·d<span class="vec">s</span> + <span class="frac"><span>d</span><span>dt</span></span><span class="int">∬</span><sub class="math">S</sub><span class="vec">P</span>·d<span class="vec">A</span>) + μ₀ε₀<span class="frac"><span>d</span><span>dt</span></span><span class="int">∬</span><sub class="math">S</sub><span class="vec text-sky-400">E</span>·d<span class="vec">A</span></div>
+          <div class="eq px-2 py-1.5 rounded bg-[var(--background)]/70"><span class="int">∮</span><sub class="math">C</sub> <span class="vec text-rose-400">B</span> · d<span class="vec">s</span> = μ₀(I<sub>f</sub> + I<sub>b</sub> + I<sub>p</sub>) + μ₀ε₀ <span class="frac"><span>d</span><span>dt</span></span> <span class="int">∬</span><sub class="math">S</sub> <span class="vec text-sky-400">E</span> · d<span class="vec">A</span></div>
         </div>
         <div class="text-xs text-[var(--muted-foreground)] pt-1 space-y-0.5 cmp-diff">
           <div><span class="zh">束缚电荷</span><span class="en">bound charge</span>：ρ<sub>b</sub> = −∇·<span class="vec">P</span></div>
@@ -822,6 +919,22 @@
 
 </section>
 
+<!-- 移动端/桌面端通用图解放大弹窗 -->
+<div id="zoom-modal" class="fixed inset-0 z-50 hidden bg-black/90 flex flex-col p-3" onclick="if(event.target===this)closeZoom()">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700 shrink-0">
+    <div class="flex items-center gap-1.5 text-xs">
+      <span class="text-slate-300 font-semibold mr-1"><span class="zh">缩放：</span><span class="en">Zoom:</span></span>
+      <button onclick="setZoomScale(100)" id="zs-100" class="seg zs active px-2.5 py-1 rounded border border-slate-600 text-slate-200">100%</button>
+      <button onclick="setZoomScale(140)" id="zs-140" class="seg zs px-2.5 py-1 rounded border border-slate-600 text-slate-200">140%</button>
+      <button onclick="setZoomScale(180)" id="zs-180" class="seg zs px-2.5 py-1 rounded border border-slate-600 text-slate-200">180%</button>
+    </div>
+    <button onclick="closeZoom()" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 border border-slate-600 text-slate-100 hover:bg-slate-700">
+      ✕ <span class="zh">关闭</span><span class="en">Close</span>
+    </button>
+  </div>
+  <div id="zoom-body" class="flex-1 overflow-auto flex items-center justify-start md:justify-center p-2" onclick="if(event.target===this)closeZoom()"></div>
+</div>
+
 </div>
 </div>
 
@@ -1173,6 +1286,35 @@ function setNu(n) {
   document.querySelectorAll('.nu').forEach(b => b.classList.toggle('active', b.id === 'nu-' + n));
   renderNu();
 }
+
+/* ---------------- 图解放大弹窗 ---------------- */
+let zoomScale = 100;
+function openZoom(svgId) {
+  const src = document.getElementById(svgId);
+  if (!src) return;
+  const clone = src.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.classList.remove('min-w-[660px]', 'md:min-w-0');
+  const body = document.getElementById('zoom-body');
+  body.innerHTML = '';
+  body.appendChild(clone);
+  document.getElementById('zoom-modal').classList.remove('hidden');
+  setZoomScale(window.innerWidth < 768 ? 140 : 100);
+}
+function setZoomScale(pct) {
+  zoomScale = pct;
+  document.querySelectorAll('.zs').forEach(b => b.classList.toggle('active', b.id === 'zs-' + pct));
+  const svg = document.querySelector('#zoom-body svg');
+  if (!svg) return;
+  const base = Math.max(780, window.innerWidth * 0.85);
+  svg.style.width = Math.round(base * pct / 100) + 'px';
+  svg.style.maxWidth = 'none';
+}
+function closeZoom() {
+  document.getElementById('zoom-modal').classList.add('hidden');
+  document.getElementById('zoom-body').innerHTML = '';
+}
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
 
 window.addEventListener('resize', drawGeo);
 window.addEventListener('DOMContentLoaded', () => {
